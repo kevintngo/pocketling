@@ -1,0 +1,24 @@
+{
+  "name": "pocketling",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A hyperrealistic pocket toy with a cel-shaded monster to look after. Runs in the browser, on phone or desktop.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "build:device": "node tools/device/build.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "meshoptimizer": "^1.1.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1"
+  }
+}

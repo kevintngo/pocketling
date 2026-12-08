@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3cdb8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Pocketling" />
+    <title>Pocketling</title>
+    <meta name="description" content="A glossy pocket toy that lives in your browser, with a little monster on its screen to feed, play with and put to bed." />
+    <link rel="canonical" href="https://kevintngo.github.io/pocketling/" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Pocketling" />
+    <meta property="og:title" content="Pocketling" />
+    <meta property="og:description" content="A glossy pocket toy that lives in your browser, with a little monster on its screen to feed, play with and put to bed." />
+    <meta property="og:url" content="https://kevintngo.github.io/pocketling/" />
+    <meta property="og:image" content="https://kevintngo.github.io/pocketling/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A glossy teal keychain toy turned a little to one side on peach paper, its small red monster smiling on the screen above three rubber keys, beside the name Pocketling and the line: a pocket toy with a little monster to look after." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Pocketling" />
+    <meta name="twitter:description" content="A glossy pocket toy that lives in your browser, with a little monster on its screen to feed, play with and put to bed." />
+    <meta name="twitter:image" content="https://kevintngo.github.io/pocketling/og.jpg" />
+    <meta name="twitter:image:alt" content="A glossy teal keychain toy turned a little to one side on peach paper, its small red monster smiling on the screen above three rubber keys, beside the name Pocketling and the line: a pocket toy with a little monster to look after." />
+    <style>
+      :root {
+        --sat: env(safe-area-inset-top, 0px);
+        --sar: env(safe-area-inset-right, 0px);
+        --sab: env(safe-area-inset-bottom, 0px);
+        --sal: env(safe-area-inset-left, 0px);
+      }
+      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #f3cdb8; overscroll-behavior: none; }
+      body { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+      #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; touch-action: none; outline: none; opacity: 0; transition: opacity 0.7s ease-out; }
+      #stage.ready { opacity: 1; }
+    </style>
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
