@@ -2,15 +2,14 @@ export class Sound {
   ctx: AudioContext | null = null;
   private master: GainNode | null = null;
   private noise: AudioBuffer | null = null;
-  petBus: AudioNode | null = null;
 
-  start(): boolean {
+  start() {
     if (this.ctx) {
       if (this.ctx.state === 'suspended') void this.ctx.resume();
-      return false;
+      return;
     }
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AC) return false;
+    if (!AC) return;
     const ctx = new AC({ latencyHint: 'interactive' });
     this.ctx = ctx;
     const comp = ctx.createDynamicsCompressor();
@@ -19,18 +18,11 @@ export class Sound {
     master.gain.value = 0.8;
     master.connect(comp).connect(ctx.destination);
     this.master = master;
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 480; hp.Q.value = 0.7;
-    const res = ctx.createBiquadFilter(); res.type = 'peaking'; res.frequency.value = 2900; res.Q.value = 2.2; res.gain.value = 5;
-    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500; lp.Q.value = 0.5;
-    const bus = ctx.createGain(); bus.gain.value = 0.9;
-    bus.connect(hp).connect(res).connect(lp).connect(master);
-    this.petBus = bus;
     const len = Math.floor(ctx.sampleRate * 0.05);
     this.noise = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = this.noise.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     if (ctx.state === 'suspended') void ctx.resume();
-    return true;
   }
 
   tick(down: boolean, pitch = 1) {

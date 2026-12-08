@@ -3,7 +3,6 @@ import { EYE, neutralPose, neutralProps } from './pose';
 import type { Pose, Props } from './pose';
 import { Care, GAINS, THRESH } from './care';
 import type { Mood } from './care';
-import type { Phrase, Voice } from './voice';
 import { CAM, clampWalk, groundY, MOUND_R, project, rayAt, RES } from './world';
 
 export const FPS = 12;
@@ -116,17 +115,12 @@ export class Brain {
   bubbleT = 0;
   egg: { cracks: number; hatch: number; wobT: number; wobA: number; next: number; selfWobs: number } | null = null;
 
-  constructor(public care: Care, public voice: Voice) {
+  constructor(public care: Care) {
     this.mood = care.mood();
     if (!care.hatched) {
       this.egg = { cracks: 0, hatch: -1, wobT: -99, wobA: 0, next: 18, selfWobs: 0 };
       this.x = -0.16; this.z = 0;
     }
-  }
-
-  say(p: Phrase, force = false) {
-    if (this.mood === 'asleep') return;
-    this.voice.say(p, force);
   }
 
   start(a: Action) {
@@ -227,7 +221,7 @@ export class Brain {
     };
     switch (m) {
       case 'happy':
-        this.start(r < 0.4 ? new Hop(r < 0.12 ? 2 : 1, 1, r < 0.15 ? 'happy' : undefined) : r < 0.75 ? wander() : new LookAround());
+        this.start(r < 0.4 ? new Hop(r < 0.12 ? 2 : 1) : r < 0.75 ? wander() : new LookAround());
         this.nextIdle = irnd(36, 72);
         break;
       case 'content':
@@ -235,7 +229,7 @@ export class Brain {
         this.nextIdle = irnd(48, 110);
         break;
       case 'hungry':
-        this.start(r < 0.6 ? new Rumble(Math.random() < 0.5) : r < 0.8 ? new WeightShift() : wander());
+        this.start(r < 0.6 ? new Rumble() : r < 0.8 ? new WeightShift() : wander());
         this.nextIdle = irnd(48, 84);
         break;
       case 'tired':
@@ -289,7 +283,6 @@ export class Brain {
       const h = e.hatch++;
       p.roll = (h % 2 ? 1 : -1) * (0.05 + 0.012 * h);
       p.sq *= 1 + 0.05 * Math.sin(h * 2.1);
-      if (h === 2) this.say('notice', true);
       if (h >= 9) { this.hatchOut(); return; }
     }
     this.props.egg = 1 + Math.min(1, e.cracks / 3);
@@ -313,7 +306,6 @@ export class Brain {
     if (!e || e.hatch >= 0 || this.frame - e.wobT < 4) return;
     this.wobble(0.2);
     this.crack();
-    this.voice.say('boop', true);
   }
 
   private hatchOut() {
@@ -561,12 +553,11 @@ class WalkTo implements Action {
 
 class Hop implements Action {
   name = 'hop'; f = 0; soft = true;
-  constructor(public n = 1, public scale = 1, public phrase?: Phrase) {}
+  constructor(public n = 1, public scale = 1) {}
   step(b: Brain) {
     const k = this.f % HOP.length, i = Math.floor(this.f / HOP.length);
     if (i >= this.n) return true;
     b.hopPose(k, this.scale);
-    if (k === 2 && i === 0 && this.phrase) b.say(this.phrase);
     if (k >= 2 && k <= 8) { b.pose.eyeMode = EYE.happy; b.noBlink = true; }
     return false;
   }
@@ -602,7 +593,6 @@ class WeightShift implements Action {
 
 class Rumble implements Action {
   name = 'rumble'; f = 0; soft = true;
-  constructor(public voiced: boolean) {}
   step(b: Brain) {
     const f = this.f, p = b.pose;
     b.noLook = true;
@@ -615,7 +605,6 @@ class Rumble implements Action {
       p.sq *= f % 2 ? 0.95 : 1.02;
       p.roll += f % 2 ? 0.035 : -0.035;
       p.mouthCurve = -0.9;
-      if (f === 5 && this.voiced) b.say('hungry');
     }
     return f >= 20;
   }
@@ -635,7 +624,6 @@ class Yawn implements Action {
     p.tongue = k > 0.6 ? 1 : 0;
     p.armL += 0.9 * k; p.armR += 0.9 * k;
     if (k > 0.3) p.eyeMode = EYE.squeeze;
-    if (f === 2) b.say('yawn');
     if (f > 15) { p.lid = Math.max(p.lid, 0.6); p.sq *= 0.96; }
     if (this.refusing && f > 15) { p.hornL += 0.3; p.hornR += 0.3; }
     return f >= 22;
@@ -665,7 +653,6 @@ class GlanceBack implements Action {
     if (k > 0.5) { b.lookAt(CAM.pos); b.gx += (b.gtx - b.gx) * 0.65; b.gy += (b.gty - b.gy) * 0.65; }
     p.mouthCurve = -0.8;
     p.lid = 0.25;
-    if (f === 6 && Math.random() < 0.4) b.say('sad');
     return f >= 22;
   }
 }
@@ -693,7 +680,6 @@ class Boop implements Action {
     if (f < 2) p.eyeMode = EYE.squeeze;
     else if (f < 5) { p.eyeSize = 1.12; b.lookAt(CAM.pos); }
     else p.mouthCurve = 0.8;
-    if (f === 0) b.say('boop');
     if (f === 3) b.care.add({ joy: 0.01 });
     return f >= 9;
   }
@@ -721,7 +707,6 @@ class Petted implements Action {
     p.hornL += f % 4 < 2 ? -0.12 : 0.05;
     p.hornR += f % 4 < 2 ? 0.05 : -0.12;
     p.armL += 0.35; p.armR += 0.35;
-    if (f === 2 || (f > 2 && f % 30 === 2)) b.say('petted');
     if (f === 4) b.spawnHeart(-1);
     if (f === 13 || (f > 13 && f % 20 === 13)) b.spawnHeart(1);
     if (b.frame - b.lastPetJoy > 36) { b.care.add(GAINS.pet); b.lastPetJoy = b.frame; }
@@ -746,7 +731,6 @@ class Dizzy implements Action {
       p.mouthCurve = f % 4 < 2 ? 0.8 : -0.8;
       p.hornL += 0.25 * Math.sin(f * 0.9); p.hornR -= 0.25 * Math.sin(f * 0.9);
       b.props.dizzy = 1 + f * 0.55;
-      if (f === 1) b.say('dizzy');
       return false;
     }
     const k = f - 30;
@@ -770,7 +754,6 @@ class Greet implements Action {
       p.eyeMode = EYE.happy;
       p.mouthCurve = 1;
       p.blush = 0.5;
-      if (f === 2) b.say('greet');
       if (f === 6) b.spawnHeart(-1);
       return false;
     }
@@ -813,7 +796,6 @@ class Hatch implements Action {
       p.eyeMode = f < 5 ? EYE.squeeze : EYE.open;
       p.armL = p.armR = f < 5 ? 0.9 : 0.1;
       p.mouthOpen = f < 4 ? 0.5 : 0;
-      if (f === 0) b.voice.say('boop', true);
       return false;
     }
     if (f < 20) {
@@ -823,7 +805,6 @@ class Hatch implements Action {
       p.mouthOpen = 0.18;
       p.mouthWide = 0.6;
       p.hornL -= 0.15; p.hornR -= 0.15;
-      if (f === 10) b.say('notice', true);
       return false;
     }
     if (f < 32) {
@@ -831,7 +812,6 @@ class Hatch implements Action {
       p.eyeMode = EYE.happy;
       p.mouthCurve = 1;
       p.blush = 0.6;
-      if (f === 21) b.say('greet', true);
       if (f === 23) b.spawnHeart(1);
       return false;
     }
@@ -874,7 +854,6 @@ class Wake implements Action {
       p.mouthOpen = 0.8 * k;
       p.tongue = 1;
       p.hornL -= 0.2 * k; p.hornR -= 0.2 * k;
-      if (f === 3) b.voice.say('wake');
       return false;
     }
     if (f < 13) { p.sq *= 0.92 + (f - 10) * 0.03; p.eyeMode = EYE.sleep; return false; }
@@ -909,7 +888,7 @@ class Eat implements Action {
     P.biteYaw = Math.atan2(b.x - P.x, b.z - P.z);
     const berryAt = new Vector3(P.x, P.y + 0.07, P.z);
     if (this.phase !== 'bite' && this.phase !== 'gulp' && this.phase !== 'joy') { b.lookAt(berryAt); b.noLook = false; }
-    if (hit && be.bounces === 1) { b.say('notice'); this.notice = 0; }
+    if (hit && be.bounces === 1) this.notice = 0;
     this.pf++;
     switch (this.phase) {
       case 'drop': {
@@ -956,7 +935,6 @@ class Eat implements Action {
           p.eyeMode = EYE.squeeze;
           this.bites++;
           P.bites = this.bites;
-          b.say('bite', true);
           if (this.bites >= 3) P.on = false;
         } else {
           p.eyeMode = EYE.happy;
@@ -975,7 +953,7 @@ class Eat implements Action {
         const k = this.pf - 1;
         p.sq *= [1.1, 1.13, 0.94, 1.0][k] ?? 1;
         p.eyeMode = k < 2 ? EYE.squeeze : EYE.open;
-        if (k === 0) { b.say('gulp', true); b.care.add(GAINS.feed); }
+        if (k === 0) b.care.add(GAINS.feed);
         if (k >= 3) this.go('joy');
         return false;
       }
@@ -987,7 +965,6 @@ class Eat implements Action {
         p.mouthCurve = 1;
         p.blush = 0.5;
         b.noBlink = true;
-        if (k === 2) b.say('happy');
         if (k === 4) b.spawnHeart();
         return k >= HOP.length;
       }
@@ -1004,7 +981,6 @@ class Eat implements Action {
           p.mouthCurve = -0.9;
           p.armL += 0.5; p.armR += 0.5;
           p.sq *= j % 2 ? 0.97 : 1.0;
-          if (j === 0) b.say('refuse');
           return false;
         }
         p.mouthCurve = -0.4;
@@ -1062,7 +1038,7 @@ class Play implements Action {
     this.pf++;
     const at = ba.p;
     if (this.phase !== 'joy') b.lookAt(at);
-    if (hit && ba.bounces === 1 && this.hits === 0) { this.notice = 0; b.say('notice'); }
+    if (hit && ba.bounces === 1 && this.hits === 0) this.notice = 0;
     if (this.f > 12 * 25) return true;
     switch (this.phase) {
       case 'throw': {
@@ -1119,7 +1095,6 @@ class Play implements Action {
             ba.launch((lx - at.x) / T, 2.0, (lz - at.z) / T);
             this.next = Play.spot(Math.sign(at.x || 1) * rnd(0.22, 0.4), rnd(0.2, 0.36));
           }
-          b.say(this.hits >= 3 ? 'greet' : 'happy', true);
         }
         return false;
       }

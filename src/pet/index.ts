@@ -2,7 +2,6 @@ import type { ButtonId, CreatePetScreen, PetScreen, TouchPhase } from '../contra
 import { PetView, allFinite } from './view';
 import { Brain, FPS } from './brain';
 import { Care, GREET_AFTER_H, MAX_AWAY_H } from './care';
-import { Voice } from './voice';
 import { CELLS } from './world';
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -11,8 +10,7 @@ const fin = (x: number, or = 0) => (Number.isFinite(x) ? x : or);
 export const createPetScreen: CreatePetScreen = (renderer) => {
   const care = new Care();
   care.load();
-  const voice = new Voice();
-  const brain = new Brain(care, voice);
+  const brain = new Brain(care);
   const view = new PetView();
 
   let animT = 0;
@@ -112,16 +110,11 @@ export const createPetScreen: CreatePetScreen = (renderer) => {
       spin = clamp(fin(sp), -100, 100);
     },
 
-    attachAudio(ctx: AudioContext, out: AudioNode) {
-      if (!voice.attached) voice.attach(ctx, out);
-    },
-
     dispose() {
       save();
       removeEventListener('pagehide', save);
       document.removeEventListener('visibilitychange', onVisibility);
       canvas.removeEventListener('webglcontextrestored', onRestored);
-      voice.dispose();
       view.dispose();
     },
   };

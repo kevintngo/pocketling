@@ -34,7 +34,7 @@ Its food runs from full to empty in about five hours, its joy in about six and i
 | Mouse | Click a key | Click, hold or rub the screen | Drag anywhere else; the toy also leans toward the pointer |
 | Keyboard | A, S and D, or 1, 2 and 3 | | |
 
-Sound starts with the first touch or key: the tick of the rubber keys and the creature's piezo chirps. Where the phone allows it, a key press also gives a short vibration. If your system asks for reduced motion, the toy stops its gentle idle sway.
+The only sound is the tick of the rubber keys, which starts with the first touch or key; the creature itself is silent. Where the phone allows it, a key press also gives a short vibration. If your system asks for reduced motion, the toy stops its gentle idle sway.
 
 ## Running it
 
@@ -62,7 +62,7 @@ The creature is a signed-distance scene raymarched in a fragment shader and cel 
 | `src/main.ts` | Starts the toy, loads its model and puts the creature on its screen. |
 | `src/contract.ts` | The seam between the two halves: what the toy and the creature say to each other. |
 | `src/device/` | The toy: the renderer and frame loop, input and framing (`device.ts`), how it turns in the hand (`rig.ts`), the studio lights, materials and shader helpers, the paper backdrop, the LCD, the post-processing, the chain and the key sounds. |
-| `src/pet/` | The creature: its picture (`shaders.ts`, `view.ts`, `world.ts`), its behaviour (`brain.ts`, `pose.ts`), the care rules and the save (`care.ts`) and its voice (`voice.ts`). |
+| `src/pet/` | The creature: its picture (`shaders.ts`, `view.ts`, `world.ts`), its behaviour (`brain.ts`, `pose.ts`) and the care rules and the save (`care.ts`). |
 | `tools/device/` | The model builder: the shape (`shape.mjs`), the mesher, the per-part worker and the glTF writer (`build.mjs`). |
 | `public/` | The built model, the icons and the sharing picture. |
 

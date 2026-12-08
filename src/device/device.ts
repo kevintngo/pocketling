@@ -123,7 +123,6 @@ export class Device {
   setPet(pet: PetScreen) {
     this.pet = pet;
     this.lcd.setSource(pet.texture, pet.cells);
-    if (this.sound.ctx && this.sound.petBus) pet.attachAudio(this.sound.ctx, this.sound.petBus);
     this.dirty = true;
   }
 
@@ -294,7 +293,7 @@ export class Device {
   }
 
   private unlockAudio() {
-    if (this.sound.start() && this.pet && this.sound.ctx && this.sound.petBus) this.pet.attachAudio(this.sound.ctx, this.sound.petBus);
+    this.sound.start();
   }
 
   private onKey(e: KeyboardEvent, down: boolean) {

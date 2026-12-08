@@ -19,8 +19,6 @@ export interface PetScreen {
 
   motion(roll: number, pitch: number, spin: number): void;
 
-  attachAudio(ctx: AudioContext, out: AudioNode): void;
-
   dispose(): void;
 }
 
